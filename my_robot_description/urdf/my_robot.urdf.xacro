@@ -98,4 +98,7 @@
     <origin xyz="0.20 0 ${caster_radius - wheel_radius}" rpy="0 0 0"/>
   </joint>
 
+  <!-- ===== Gazebo plugins (Session 2B) ===== -->
+  <xacro:include filename="my_robot.gazebo.xacro"/>
+
 </robot>
