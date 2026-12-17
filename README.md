@@ -9,7 +9,7 @@ custom differential-drive robot simulated in Gazebo.
 | # | Topic | Package / folder | Status |
 |---|---|---|---|
 | 1 | Differential-drive kinematics & odometry | `python_basics/`, `my_robot_description/`, `my_robot_odometry/` | 🚧 in progress |
-| 2 | PID control | – | ⏳ |
+| 2 | PID control & go-to-goal | `my_robot_control/`, `python_basics/pid_playground.py` | 🚧 in progress |
 | 3 | EKF localization | – | ⏳ |
 | 4 | Particle-filter localization | – | ⏳ |
 | 5 | Mapping & SLAM | – | ⏳ |
@@ -71,4 +71,19 @@ Unit tests for the odometry maths:
 
 ```bash
 colcon test --packages-select my_robot_odometry && colcon test-result --verbose
+```
+
+## 2. PID control and go-to-goal
+
+`my_robot_control/` contains a discrete PID controller with output limits and anti-windup,
+plus a go-to-goal control law (turn toward the goal, then drive while correcting heading).
+
+```bash
+# unit tests
+cd my_robot_control && python3 -m pytest test -v
+# tuning playground (heading step response)
+python3 python_basics/pid_playground.py
+# in simulation: Terminal 1 sim, Terminal 2 odometry, then
+ros2 run my_robot_control go_to_goal --ros-args -p use_sim_time:=true
+# click "2D Goal Pose" in RViz
 ```
