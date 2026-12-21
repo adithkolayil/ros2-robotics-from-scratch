@@ -11,13 +11,12 @@ Run the tests:   python3 -m pytest test/test_go_to_goal_math.py -v
 """
 import math
 
-
 def wrap_angle(angle):
     """Return the same angle wrapped into [-pi, pi].
     Example: wrap_angle(3*pi/2) == -pi/2
     """
     # TODO (hint: one line with atan2, sin and cos)
-    raise NotImplementedError
+    return math.atan2(math.sin(angle), math.cos(angle))
 
 
 def compute_errors(x, y, theta, goal_x, goal_y):
@@ -25,7 +24,12 @@ def compute_errors(x, y, theta, goal_x, goal_y):
     heading_error > 0 means the goal is to the robot's LEFT.
     """
     # TODO
-    raise NotImplementedError
+    dx = goal_x - x
+    dy = goal_y - y
+    theta = wrap_angle(theta)
+    distance = math.sqrt(dx**2+dy**2)
+    heading_error = wrap_angle(math.atan2(dy, dx) - theta)
+    return distance, heading_error
 
 
 def compute_command(distance, heading_error, pid_linear, pid_angular, dt,
@@ -39,4 +43,14 @@ def compute_command(distance, heading_error, pid_linear, pid_angular, dt,
       4. otherwise v = pid_linear.update(distance, dt) * cos(heading_error)
     """
     # TODO
-    raise NotImplementedError
+    if distance < goal_tolerance:
+        pid_linear, pid_angular = 0, 0
+        v = 0.0
+        omega = 0.0
+    else: 
+        omega = pid_angular.update(heading_error, dt)
+        if abs(heading_error) > turn_in_place_angle:
+            v = 0.0
+        else:
+            v = pid_linear.update(distance, dt) * math.cos(heading_error)
+    return v, omega
