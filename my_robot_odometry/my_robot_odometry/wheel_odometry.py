@@ -36,7 +36,7 @@ class WheelOdometryNode(Node):
         super().__init__('wheel_odometry')
         # Parameters: the TRUE robot is r=0.05, L=0.30. Try wrong values on purpose!
         self.declare_parameter('wheel_radius', 0.05)
-        self.declare_parameter('wheel_separation', 0.30)
+        self.declare_parameter('wheel_separation', 0.26)
         self.declare_parameter('left_joint', 'left_wheel_joint')
         self.declare_parameter('right_joint', 'right_wheel_joint')
         self.declare_parameter('odom_frame', 'odom')

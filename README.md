@@ -78,6 +78,45 @@ colcon test --packages-select my_robot_odometry && colcon test-result --verbose
 `my_robot_control/` contains a discrete PID controller with output limits and anti-windup,
 plus a go-to-goal control law (turn toward the goal, then drive while correcting heading).
 
+### Go-to-goal in Gazebo + odometry calibration
+
+The controller drives the robot to goals clicked in RViz ("2D Goal Pose") and stops
+within the 5 cm tolerance - but only *in the odom frame*. Comparing my odometry
+(orange) with Gazebo's ground truth (green) revealed significant heading drift.
+
+**Investigation**
+
+1. *Hypothesis: wheel slip during fast in-place turns.* Reducing `max_ang` from
+   1.5 to 0.4 rad/s helped, but did not remove the drift.
+2. *Spin test:* while spinning in place, odometry counted 34.4° every 2 s while the
+   robot actually turned 39.7°. The same ratio appeared in all three experiments,
+   so the error is **systematic**, not random:
+
+| Measurement | Odometry rotation | True rotation | Ratio |
+|---|---|---|---|
+| Spin test (per 2 s) | +34.4° | +39.7° | 0.867 |
+| Go-to-goal run 1 | −108.3° | −124.6° | 0.869 |
+| Go-to-goal run 2 | −79.0° | −91.2° | 0.866 |
+
+3. *Calibration:* effective wheel separation L_eff = 0.30 m × 0.867 ≈ **0.26 m**
+   (physical spacing in the URDF stays 0.30 m).
+
+**Result** (two goals, about 7 m driven)
+
+| Run | Setting | Heading error | Position error |
+|---|---|---|---|
+| 1 | L = 0.30, fast turns | +16.3° | 160 cm |
+| 2 | L = 0.30, slow turns | +12.2° | 74 cm |
+| 3 | **L = 0.26 (calibrated)** | **+0.7°** | **11.4 cm** |
+
+| Before calibration | After calibration |
+|---|---|
+| ![before](docs/images/run1_uncalibrated.png) | ![after](docs/images/run3_calibrated.png) |
+
+**Lesson:** systematic errors (wrong L or r) can be calibrated away; the remaining
+random errors (slip, noise) still grow slowly over distance, so odometry alone is
+not enough. That is what localization with external sensors fixes (next project).
+
 ```bash
 # unit tests
 cd my_robot_control && python3 -m pytest test -v
