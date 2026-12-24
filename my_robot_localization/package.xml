@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>my_robot_localization</name>
+  <version>0.1.0</version>
+  <description>Probabilistic localization: Gaussians, Kalman filter, EKF (ros2-robotics-from-scratch, Sessions 4-5)</description>
+  <maintainer email="you@example.com">Adith Kolayil</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
