@@ -28,7 +28,7 @@ STEP = 1.0           # commanded motion per step [m]
 MOTION_STD = 0.2     # real motion noise per step [m]
 MEAS_STD = 0.8       # sensor noise [m]
 MEAS_EVERY = 5       # a measurement every N steps
-SEED = 5
+SEED = 42
 
 
 def main():
