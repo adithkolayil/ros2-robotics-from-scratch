@@ -14,15 +14,19 @@ namespace my_robot_control_cpp
 double wrap_angle(double angle)
 {
   // TODO (one line)
-  return angle;
+  return std::atan2( std::sin(angle),  std::cos(angle));
 }
 
 Errors compute_errors(double x, double y, double theta, double goal_x, double goal_y)
 {
   // TODO: compute distance and heading_error, then
   //   return {distance, heading_error};      <- builds an Errors struct
-  (void)x; (void)y; (void)theta; (void)goal_x; (void)goal_y;
-  return {0.0, 0.0};
+  double dx = goal_x - x;
+  double dy = goal_y - y;
+  theta = wrap_angle(theta);
+  double distance = std::sqrt(dx*dx + dy*dy);
+  double heading_error = wrap_angle( std::atan2(dy,dx) - theta);
+  return {distance,heading_error};
 }
 
 Command compute_command(
@@ -32,9 +36,22 @@ Command compute_command(
 {
   // TODO: the same 4 rules as in Python.  Call methods with a dot:
   //   pid_angular.update(heading_error, dt);   pid_linear.reset();
-  (void)distance; (void)heading_error; (void)pid_linear; (void)pid_angular;
-  (void)dt; (void)goal_tolerance; (void)turn_in_place_angle;
-  return {0.0, 0.0};
+  double v = 0.0;
+  double omega = 0.0;
+  if ( distance < goal_tolerance) {
+    pid_linear.reset();
+    pid_angular.reset();
+    return {0, 0};
+  } else {
+    omega = pid_angular.update(heading_error ,dt);
+    if ( std::abs(heading_error) > turn_in_place_angle) {
+      v = 0.0;
+    } else {
+      v = pid_linear.update ( distance, dt) * std::cos( heading_error);
+    }
+    return {v, omega};
+  }
+  //return {v, omega};
 }
 
 }  // namespace my_robot_control_cpp

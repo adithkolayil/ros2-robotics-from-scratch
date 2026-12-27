@@ -10,7 +10,7 @@ class PID
 {
 public:
   // "no limit" is represented by +/- infinity (C++ has no None)
-  PID(
+  explicit PID(
     double kp, double ki = 0.0, double kd = 0.0,
     double min_out = -std::numeric_limits<double>::infinity(),
     double max_out = std::numeric_limits<double>::infinity());

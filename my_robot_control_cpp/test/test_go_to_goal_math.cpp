@@ -61,3 +61,11 @@ TEST(ComputeCommand, DrivesWhenRoughlyAligned)
   EXPECT_NEAR(c.v, 0.5 * 2.0 * std::cos(deg(10)), 1e-9);
   EXPECT_NEAR(c.omega, 2.0 * deg(10), 1e-9);
 }
+TEST(ComputeCommand, StillDrivesAfterGoalReached)
+{
+  PID lin(0.5), ang(2.0);
+  compute_command(0.01, 0.0, lin, ang, 0.1);             // goal reached -> reset
+  Command c = compute_command(2.0, deg(10), lin, ang, 0.1);  // new goal
+  EXPECT_GT(c.v, 0.0);
+  EXPECT_GT(c.omega, 0.0);
+}
